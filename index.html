@@ -487,7 +487,7 @@ footer.notes p{margin:0; max-width:70ch}
   <footer class="notes">
     <p>Weights are typical per-piece amounts for self-serve malatang: frozen balls and cakes as sold, raw meat and vegetables as cut, noodles soaked (instant noodles dry). Meat slice weights are calibrated against real bowls weighed at a malatang shop. Everything is drawn to scale against a 24 cm bowl. Every piece you grab varies within a realistic range, just like real food, and the scale reads to 1 g with the bowl tared off.</p>
     <label class="price" for="priceInput">Price per 100 g $<input id="priceInput" type="number" min="0.5" max="20" step="0.01" value="4.50"></label>
-  <span class="app-ver" style="font-size:12px;opacity:.75">App version 0.4</span></footer>
+  <span class="app-ver" style="font-size:12px;opacity:.75">App version 0.5<span id="offlineReady" hidden> · Works offline</span></span></footer>
 </div>
 
 <div class="tongs" id="tongs" aria-hidden="true">
@@ -1487,6 +1487,12 @@ if ('serviceWorker' in navigator) addEventListener('load', () => {
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
   }).catch(() => {});
+  // 'ready' only resolves once the helper has saved the whole game on this device
+  navigator.serviceWorker.ready.then(reg => {
+    document.getElementById('offlineReady').hidden = false;
+    reg.active.postMessage('save-fonts');
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  });
 });
 </script>
 </body>
